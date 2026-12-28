@@ -483,6 +483,34 @@ const aMap = Object.freeze({
             code: "const a = {foo: 'a'}; for (const x of a.foo) {} a.foo",
             expected: { value: "a" },
         },
+        {
+            code: "const a = {foo: 'a'}; const b = {a: 1}; delete b[a.foo]; a.foo",
+            expected: { value: "a" },
+        },
+        {
+            code: "const a = {foo: 'a'}; const b = {a: 1}; for (b[a.foo] in obj) {} a.foo",
+            expected: { value: "a" },
+        },
+        {
+            code: "const a = {foo: 'a'}; const b = {a: 1}; for (b[a.foo] of arr) {} a.foo",
+            expected: { value: "a" },
+        },
+        {
+            code: "const a = {foo: 'a'}; const b = {a: 1}; ({ x: b[a.foo] } = obj); a.foo",
+            expected: { value: "a" },
+        },
+        {
+            code: "const a = {foo: 'a'}; delete a?.foo; a",
+            expected: null,
+        },
+        {
+            code: "const a = {foo: 'a'}; a?.foo",
+            expected: { value: "a" },
+        },
+        {
+            code: "const a = {foo: {x: 1}}; ({...a.foo} = src); a",
+            expected: null,
+        },
         // TypeScript support
         {
             code: `const a = 42; a as number;`,
@@ -507,6 +535,36 @@ const aMap = Object.freeze({
         {
             code: `const a = 42; a<number>;`,
             expected: { value: 42 },
+            parser: tsParser,
+        },
+        {
+            code: `const a = {foo: 'a'}; (a.foo as any) = 1; a`,
+            expected: null,
+            parser: tsParser,
+        },
+        {
+            code: `const a = {foo: 'a'}; delete a.foo!; a`,
+            expected: null,
+            parser: tsParser,
+        },
+        {
+            code: `const a = {foo: 'a'}; (a.foo satisfies any) = 1; a`,
+            expected: null,
+            parser: tsParser,
+        },
+        {
+            code: `const a = {foo: 'a'}; (<any>a.foo) = 1; a`,
+            expected: null,
+            parser: tsParser,
+        },
+        {
+            code: `const a = {foo: 'a'}; a.foo as any; a.foo`,
+            expected: { value: "a" },
+            parser: tsParser,
+        },
+        {
+            code: `const a = {foo: 'a'}; a.foo!; a.foo`,
+            expected: { value: "a" },
             parser: tsParser,
         },
     ]) {

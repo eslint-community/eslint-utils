@@ -324,7 +324,12 @@ function isEffectivelyConst(variable) {
 function hasMutationInProperty(variable, initialScope) {
     for (const ref of variable.references) {
         let node = /** @type {TSESTreeNode} */ (ref.identifier)
-        while (node && node.parent && node.parent.type === "MemberExpression") {
+        while (
+            node &&
+            node.parent &&
+            node.parent.type === "MemberExpression" &&
+            node.parent.object === node
+        ) {
             node = node.parent
         }
         if (!node || !node.parent) {
@@ -372,12 +377,25 @@ function hasMutationInProperty(variable, initialScope) {
                 return true
             }
             if (
+                (parent.type === "ChainExpression" ||
+                    parent.type === "TSAsExpression" ||
+                    parent.type === "TSNonNullExpression" ||
+                    parent.type === "TSSatisfiesExpression" ||
+                    parent.type === "TSTypeAssertion") &&
+                parent.expression === current
+            ) {
+                current = parent
+                continue
+            }
+            if (
                 (parent.type === "AssignmentPattern" &&
                     parent.left === current) ||
                 (parent.type === "RestElement" &&
                     parent.argument === current) ||
                 (parent.type === "ArrayPattern" &&
-                    parent.elements.includes(/** @type {any} */ (current)))
+                    parent.elements.includes(/** @type {any} */ (current))) ||
+                (parent.type === "ObjectPattern" &&
+                    parent.properties.includes(/** @type {any} */ (current)))
             ) {
                 current = parent
                 continue
