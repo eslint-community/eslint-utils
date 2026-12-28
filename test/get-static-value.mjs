@@ -447,6 +447,42 @@ const aMap = Object.freeze({
             code: "const a = {foo: ['a']}; a.foo.shift(); a",
             expected: null,
         },
+        {
+            code: "const a = {foo: 'a'}; delete a.foo; a",
+            expected: null,
+        },
+        {
+            code: "const a = {foo: 'a'}; for (a.foo in obj) {} a",
+            expected: null,
+        },
+        {
+            code: "const a = {foo: 'a'}; for (a.foo of arr) {} a",
+            expected: null,
+        },
+        {
+            code: "const a = {foo: 'a'}; ({ x: a.foo } = obj); a",
+            expected: null,
+        },
+        {
+            code: "const a = ['a']; [a[0]] = arr; a",
+            expected: null,
+        },
+        {
+            code: "const a = {foo: ['a']}; [...a.foo] = arr; a",
+            expected: null,
+        },
+        {
+            code: "const a = {foo: 'a'}; ([a.foo = 'b'] = arr); a",
+            expected: null,
+        },
+        {
+            code: "const a = {foo: 'a'}; const { x } = { x: a.foo }; a.foo",
+            expected: { value: "a" },
+        },
+        {
+            code: "const a = {foo: 'a'}; for (const x of a.foo) {} a.foo",
+            expected: { value: "a" },
+        },
         // TypeScript support
         {
             code: `const a = 42; a as number;`,

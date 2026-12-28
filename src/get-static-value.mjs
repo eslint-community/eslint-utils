@@ -330,12 +330,7 @@ function hasMutationInProperty(variable, initialScope) {
         if (!node || !node.parent) {
             continue
         }
-        if (
-            (node.parent.type === "AssignmentExpression" &&
-                node.parent.left === node) ||
-            (node.parent.type === "UpdateExpression" &&
-                node.parent.argument === node)
-        ) {
+        if (isMutationTarget(node)) {
             // This is a mutation.
             return true
         }
@@ -352,6 +347,54 @@ function hasMutationInProperty(variable, initialScope) {
         }
     }
     return false
+
+    /**
+     * Checks if a node is mutated by assignment, update, delete, for-in/of, or destructuring.
+     * @param {TSESTreeNode} target The node to check.
+     * @returns {boolean} True if the node is a mutation target.
+     */
+    function isMutationTarget(target) {
+        let current = target
+        while (current.parent) {
+            const parent = current.parent
+            if (
+                (parent.type === "AssignmentExpression" &&
+                    parent.left === current) ||
+                (parent.type === "UpdateExpression" &&
+                    parent.argument === current) ||
+                (parent.type === "UnaryExpression" &&
+                    parent.operator === "delete" &&
+                    parent.argument === current) ||
+                ((parent.type === "ForInStatement" ||
+                    parent.type === "ForOfStatement") &&
+                    parent.left === current)
+            ) {
+                return true
+            }
+            if (
+                (parent.type === "AssignmentPattern" &&
+                    parent.left === current) ||
+                (parent.type === "RestElement" &&
+                    parent.argument === current) ||
+                (parent.type === "ArrayPattern" &&
+                    parent.elements.includes(/** @type {any} */ (current)))
+            ) {
+                current = parent
+                continue
+            }
+            if (
+                parent.type === "Property" &&
+                parent.value === current &&
+                parent.parent &&
+                parent.parent.type === "ObjectPattern"
+            ) {
+                current = parent.parent
+                continue
+            }
+            return false
+        }
+        return false
+    }
 
     /**
      * Checks if a method name is one of the mutation array methods.
