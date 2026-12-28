@@ -364,6 +364,7 @@ Get the value of a given node if it can decide the value statically.
 If the 2nd parameter `initialScope` was given, this function tries to resolve identifier references which are in the given node as much as possible.
 In the resolving way, it does on the assumption that built-in global objects have not been modified.
 For example, it considers `Symbol.iterator`, `` String.raw`hello`  ``, and `Object.freeze({a: 1}).a` as static.
+`Symbol.for("key")` is also static because the global symbol registry returns the same symbol for the same key. Calls to `Symbol()` or `Symbol("description")` are not evaluated as static values because each call creates a new symbol.
 
 For another complex example, this function can evaluate the following cases on AST:
 
