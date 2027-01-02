@@ -318,10 +318,9 @@ function isEffectivelyConst(variable) {
 /**
  * Checks if a variable has mutation in its property.
  * @param {Variable} variable The variable to check.
- * @param {Scope|null} initialScope The scope to start finding variable. Optional. If the node is a computed property node and this scope was given, this checks the computed property name by the `getStringIfConstant` function with the scope, and returns the value of it.
  * @returns {boolean} True if the variable has mutation in its property.
  */
-function hasMutationInProperty(variable, initialScope) {
+function hasMutationInProperty(variable) {
     for (const ref of variable.references) {
         let node = /** @type {TSESTreeNode} */ (ref.identifier)
         while (node && node.parent && node.parent.type === "MemberExpression") {
@@ -344,7 +343,7 @@ function hasMutationInProperty(variable, initialScope) {
             node.parent.callee === node &&
             node.type === "MemberExpression"
         ) {
-            const methodName = getStaticPropertyNameValue(node, initialScope)
+            const methodName = getStaticPropertyNameValue(node, ref.from)
             if (isNameOfMutationArrayMethod(methodName)) {
                 // This is a mutation.
                 return true
@@ -621,14 +620,14 @@ const operations = Object.freeze({
                     ) {
                         const init = getStaticValueR(
                             def.node.init,
-                            initialScope,
+                            variable.scope,
                         )
                         if (
                             init &&
                             typeof init.value === "object" &&
                             init.value !== null
                         ) {
-                            if (hasMutationInProperty(variable, initialScope)) {
+                            if (hasMutationInProperty(variable)) {
                                 // This variable has mutation in its property.
                                 return null
                             }

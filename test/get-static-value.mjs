@@ -447,6 +447,15 @@ const aMap = Object.freeze({
             code: "const a = {foo: ['a']}; a.foo.shift(); a",
             expected: null,
         },
+        // Scope
+        {
+            code: "const outer = { name: 'actual' }; const alias = outer; { const outer = { name: 'shadow' }; alias.name; }",
+            expected: { value: "actual" },
+        },
+        {
+            code: "const a = []; { const m = 'push'; a[m](1); } { const m = 'slice'; a.length; }",
+            expected: null,
+        },
         // TypeScript support
         {
             code: `const a = 42; a as number;`,
